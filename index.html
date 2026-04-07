@@ -3,240 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Geheimschrift Generator - NicoKlas</title>
+    <title>Geheimschrift</title>
     <style>
         :root {
-            --light-greige: #D6D2C4;
-            --dark-greige: #A6A295;
-            --accent: #4A4A4A;
+            --primary: #4a90e2;
+            --accent: #f5f5)f5;
+            --text: #333;
+            --gevel-licht-greige: #d8d0c5;
         }
 
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; }
-
-        /* Bedieningspaneel */
-        #controls {
-            max-width: 900px;
-            margin: 0 auto 30px auto;
-            background: var(--light-greige);
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            border: 1px solid var(--dark-greige);
-            position: relative;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--gevel-licht-greige);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
         }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; font-size: 14px; }
-        select, input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--dark-greige);
-            border-radius: 6px;
-            background: white;
-            font-size: 16px;
-        }
-
-        .button-group { display: flex; gap: 10px; }
-        button {
-            flex: 1;
-            padding: 16px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            text-transform: uppercase;
-            transition: 0.2s;
-        }
-        .btn-generate { background-color: var(--dark-greige); color: white; }
-        .btn-print { background-color: var(--accent); color: white; }
-        button:hover { opacity: 0.85; filter: brightness(1.1); }
-
-        /* Werkblad Styling */
-        #worksheet {
-            max-width: 900px;
+        .container {
+            max-width: 950px;
             margin: 0 auto;
             background: white;
-            padding: 50px;
-            min-height: 1100px;
-            position: relative;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .config-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--accent);
+            border-radius: 8px;
+        }
+
+        label { display: block; margin: 10px 0 5px; font-weight: bold; }
+
+        select, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
             box-sizing: border-box;
         }
 
-        #ws-title { text-align: center; border-bottom: 4px solid var(--dark-greige); padding-bottom: 15px; margin-bottom: 40px; letter-spacing: 2px; }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
 
-        #cipher-key {
+        .btn-print { background-color: #28a745; }
+
+        /* WERKBLAD STYLING */
+        #worksheet {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+        }
+
+        .legend {
             display: grid;
             grid-template-columns: repeat(13, 1fr);
-            gap: 8px;
-            border: 2px solid #000;
-            padding: 15px;
-            margin-bottom: 50px;
-        }
-
-        .key-item { border: 1px solid #ccc; padding: 8px 2px; text-align: center; }
-        .key-item b { display: block; font-size: 18px; border-bottom: 1px solid #000; margin-bottom: 4px; padding-bottom: 2px; }
-        .key-item span { font-size: 20px; font-weight: bold; }
-
-        .exercise-row { margin-bottom: 60px; page-break-inside: avoid; }
-        .code-container { 
-            display: flex; 
-            flex-wrap: wrap; 
-            gap: 10px; 
-            margin-bottom: 20px; 
-            align-items: center;
-        }
-        
-        .code-box {
-            min-width: 45px;
-            height: 50px;
+            gap: 5px;
+            margin-bottom: 40px;
             border: 2px solid #333;
+            padding: 10px;
+        }
+
+        .legend-item { text-align: center; border: 1px solid #eee; padding: 5px; }
+        .legend-letter { font-weight: bold; border-bottom: 1px solid #333; display: block; margin-bottom: 5px; }
+        .legend-symbol { font-size: 18px; }
+
+        .exercise-sentence {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 50px;
+            page-break-inside: avoid;
+        }
+
+        .word-container {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 5px;
+        }
+
+        .code-char {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 35px;
+        }
+
+        .code-symbol {
+            font-size: 24px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
-            font-weight: bold;
-            background-color: #fafafa;
         }
 
-        .space-box { width: 30px; }
-
-        .answer-line { 
-            border-bottom: 2px solid #666; 
-            height: 40px; 
-            width: 100%; 
-            margin-top: 10px;
+        .answer-line {
+            width: 100%;
+            height: 25px;
+            border-bottom: 2px solid #333;
         }
 
-        /* Licentie Footer */
-        .license-footer {
+        footer {
             margin-top: 50px;
-            font-size: 12px;
-            color: #666;
+            font-size: 11px;
             text-align: center;
+            color: #999;
             border-top: 1px solid #eee;
             padding-top: 10px;
         }
 
         @media print {
+            .config-section, h1, button { display: none; }
             body { background: white; padding: 0; }
-            #controls { display: none; }
-            #worksheet { border: none; padding: 0; width: 100%; box-shadow: none; }
-            
-            /* Zorg dat de licentie onderaan elke pagina komt bij printen */
-            .license-footer {
-                position: fixed;
-                bottom: 10px;
-                left: 0;
-                right: 0;
-            }
+            .container { box-shadow: none; max-width: 100%; padding: 0; }
+            #worksheet { display: block !important; }
         }
     </style>
 </head>
 <body>
 
-<div id="controls" class="no-print">
-    <h2 style="margin-top:0;">🕵️ Geheimschrift Configurator XL</h2>
-    <div class="form-grid">
-        <div>
-            <label>Oefening</label>
-            <select id="mode">
-                <option value="words">Woorden</option>
-                <option value="sentences">Zinnen</option>
-            </select>
-        </div>
-        <div>
-            <label>Aantal (1-10)</label>
-            <input type="number" id="count" value="5" min="1" max="10">
-        </div>
-        <div>
-            <label>Codetaal</label>
-            <select id="codeStyle">
-                <option value="emojis">Emoticons</option>
-                <option value="numbers">Cijfers (1-26)</option>
-                <option value="symbols">Vormen</option>
-            </select>
-        </div>
-        <div>
-            <label>Grootte (px)</label>
-            <input type="number" id="fontSize" value="32">
-        </div>
+<div class="container">
+    <h1 style="text-align:center; color:var(--primary)">Geheimschrift</h1>
+    
+    <div class="config-section">
+        <label>Soort code:</label>
+        <select id="codeType">
+            <option value="pictos">Pictogrammen</option>
+            <option value="numbers">Getallen (1-26)</option>
+            <option value="shapes">Vormen</option>
+        </select>
+
+        <label>Woorden of zinnen:</label>
+        <textarea id="inputWords" rows="5" placeholder="Typ je tekst hier..."></textarea>
+
+        <button onclick="generateWorksheet()">genereer werkblad</button>
+        <button class="btn-print" onclick="window.print()">🖨️ Afdrukken</button>
     </div>
 
-    <div class="button-group">
-        <button class="btn-generate" onclick="generate()">Genereer Nieuw</button>
-        <button class="btn-print" onclick="window.print()">Print Werkblad</button>
-    </div>
-    
-    <div class="license-footer" style="position: static; margin-top: 20px;">
-        Licentie: CC BY-NC-SA 4.0 NicoKlas
-    </div>
-</div>
-
-<div id="worksheet">
-    <h1 id="ws-title">KRAAK DE GEHEIMTAAL</h1>
-    <div id="cipher-key"></div>
-    <div id="exercise-content"></div>
-    
-    <div class="license-footer">
-        CC BY-NC-SA 4.0 NicoKlas
+    <div id="worksheet">
+        <h2 style="text-align:center;">KRAAK DE CODE</h2>
+        <div id="legendContainer" class="legend"></div>
+        <div id="exercises"></div>
+        <footer>CC BY-NC-SA 4.0 NicoKlas</footer>
     </div>
 </div>
 
 <script>
-    const database = {
-        words: ["Appel", "Banaan", "Citroen", "Dolfijn", "Egel", "Fiets", "Gitaar", "Hamer", "Ijsje", "Kasteel", "Leeuw", "Maan", "Nacht", "Olifant", "Pinguin", "Robot", "Slang", "Tijger", "Vliegtuig", "Wortel", "Zebra", "Draak", "Kikker", "Schat", "Trein", "Klok", "Sleutel", "Hond", "Kat", "Vogel", "Boom", "Wolk"],
-        sentences: ["De zon schijnt lekker.", "Ik hou van ijsjes.", "De kat slaapt zacht.", "Waar is de schat?", "De vogel vliegt hoog.", "Het kasteel is groot.", "De draak spuwt vuur.", "De appel is erg rood.", "De hond speelt buiten.", "Mijn fiets is heel snel."]
-    };
-
     const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    const symbols = ["⌬", "⌗", "⏀", "⏃", "⏄", "⏆", "⏇", "⏈", "⎔", "⎚", "☼", "☽", "⚡", "☯", "⚓", "⚔", "🛡", "⚙", "⚗", "⚖", "🗝", "💎", "🏹", "🛸", "🚀", "🪐"];
-    const emojis = ["🍎", "🎈", "🐱", "🐶", "🐘", "🦊", "🍇", "🚁", "🍦", "🎃", "🔑", "🦁", "🌙", "🎵", "🐙", "🐼", "👑", "🚀", "☀️", "🐢", "☂️", "🐟", "🍉", "🚁", "⛵", "🦓"];
+    const pictos = ["🍎", "⚓", "🚲", "🌵", "🎲", "🐘", "🔥", "🎸", "🏠", "🍦", "🃏", "🐨", "🍭", "🌙", "☁️", "🍍", "🤖", "🚀", "☀️", "🌳", "🛸", "🐟", "🍉", "❌", "🧘", "🦓"];
+    const shapes = ["△", "□", "○", "◇", "☆", "▽", "▭", "⬡", "☽", "◓", "◒", "◌", "◍", "◎", "◈", "▣", "▤", "▥", "▦", "▧", "▨", "▩", "▪", "▫", "▬", "▮"];
 
-    function getRandom(arr, n) {
-        let shuffled = [...arr].sort(() => 0.5 - Math.random());
-        return shuffled.slice(0, n);
-    }
-
-    function generate() {
-        const mode = document.getElementById('mode').value;
-        const style = document.getElementById('codeStyle').value;
-        const size = document.getElementById('fontSize').value;
-        let count = Math.min(Math.max(parseInt(document.getElementById('count').value), 1), 10);
+    function generateWorksheet() {
+        const type = document.getElementById('codeType').value;
+        const text = document.getElementById('inputWords').value.toUpperCase();
+        const lines = text.split('\n').filter(line => line.trim() !== "");
         
-        const items = getRandom(database[mode], count);
-        
-        document.getElementById('cipher-key').innerHTML = alphabet.map((l, i) => {
-            let code = (style === 'numbers') ? (i + 1) : (style === 'symbols' ? symbols[i] : emojis[i]);
-            return `<div class="key-item"><b>${l}</b><span>${code}</span></div>`;
-        }).join("");
+        const legendContainer = document.getElementById('legendContainer');
+        const exercisesContainer = document.getElementById('exercises');
 
-        document.getElementById('exercise-content').innerHTML = items.map(text => `
-            <div class="exercise-row">
-                <div class="code-container" style="font-size: ${size}px;">
-                    ${translateToBoxes(text, style, size)}
-                </div>
-                <div class="answer-line"></div>
-            </div>
-        `).join("");
+        legendContainer.innerHTML = '';
+        exercisesContainer.innerHTML = '';
+        document.getElementById('worksheet').style.display = 'block';
+
+        // Legende
+        alphabet.forEach((char, index) => {
+            let s = (type==='numbers') ? index+1 : (type==='shapes' ? shapes[index] : pictos[index]);
+            legendContainer.innerHTML += `<div class="legend-item"><span class="legend-letter">${char}</span><span class="legend-symbol">${s}</span></div>`;
+        });
+
+        // Oefeningen
+        lines.forEach(line => {
+            const sentenceDiv = document.createElement('div');
+            sentenceDiv.className = 'exercise-sentence';
+            
+            const words = line.split(" ");
+            
+            words.forEach(word => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'word-container';
+                
+                word.split("").forEach(char => {
+                    const index = alphabet.indexOf(char);
+                    const charDiv = document.createElement('div');
+                    charDiv.className = 'code-char';
+                    
+                    if (index !== -1) {
+                        let s = (type==='numbers') ? index+1 : (type==='shapes' ? shapes[index] : pictos[index]);
+                        charDiv.innerHTML = `<div class="code-symbol">${s}</div><div class="answer-line"></div>`;
+                    } else {
+                        charDiv.innerHTML = `<div class="code-symbol">${char}</div><div style="height:27px"></div>`;
+                    }
+                    wordDiv.appendChild(charDiv);
+                });
+                sentenceDiv.appendChild(wordDiv);
+            });
+            exercisesContainer.appendChild(sentenceDiv);
+        });
     }
-
-    function translateToBoxes(text, style, size) {
-        return text.toUpperCase().split("").map(char => {
-            if (char === " ") return `<div class="space-box"></div>`;
-            const index = alphabet.indexOf(char);
-            if (index === -1) return `<div style="padding: 10px">${char}</div>`;
-            let code = (style === 'numbers') ? (index + 1) : (style === 'symbols' ? symbols[index] : emojis[index]);
-            return `<div class="code-box" style="width: ${parseInt(size)+15}px; height: ${parseInt(size)+20}px;">${code}</div>`;
-        }).join("");
-    }
-
-    generate();
 </script>
 
 </body>
